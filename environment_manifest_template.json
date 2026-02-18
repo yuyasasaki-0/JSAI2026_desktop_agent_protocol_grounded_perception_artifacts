@@ -1,0 +1,83 @@
+{
+  "version": "2.1",
+  "env_id": "ENV_PLACEHOLDER",
+  "created_utc": "YYYY-MM-DDThh:mm:ssZ",
+  "os": {
+    "image_id": "vm-image-or-container-id",
+    "name": "Windows 11 / macOS / Ubuntu",
+    "version": "23H2 / 14.5 / 24.04",
+    "locale": "ja-JP",
+    "timezone": "Asia/Tokyo",
+    "display": {
+      "resolution": "1920x1080",
+      "scale": 1.0
+    }
+  },
+  "apps": [
+    {
+      "name": "Browser",
+      "product": "Chrome/Edge/Firefox",
+      "version": "x.y.z",
+      "profile_hash": "HASH"
+    },
+    {
+      "name": "Mail",
+      "product": "Gmail/Webmail/Outlook",
+      "version": "web/desktop",
+      "profile_hash": "HASH"
+    },
+    {
+      "name": "Docs",
+      "product": "Word/Google Docs",
+      "version": "x.y.z",
+      "profile_hash": "HASH"
+    }
+  ],
+  "network_policy": {
+    "mode": "offline|allowlist|open-world",
+    "allowlist": [
+      "example.com"
+    ],
+    "recording": {
+      "har_capture": false,
+      "note": "If enabled, store securely due to credentials/PII."
+    }
+  },
+  "accounts": {
+    "policy": "Use dedicated test accounts; never use personal accounts.",
+    "redaction": "Redact tokens, email addresses, and identifiers in shared artifacts."
+  },
+  "reset": {
+    "method": "vm_snapshot|container_reset|scripted_reset",
+    "snapshot_id": "SNAPSHOT_ID",
+    "reset_hash": "HASH_OF_RESET_SCRIPT_OR_PROCEDURE",
+    "notes": "Describe exact steps to restore start state."
+  },
+  "agent_runtime": {
+    "protocol_id": "baseline|min-logged|audit-chain",
+    "agent_variant": "LLM|VLM|deterministic-surrogate|WoZ",
+    "model": {
+      "provider": "OpenAI/Anthropic/Local",
+      "name": "model-name",
+      "snapshot_or_release": "provider snapshot id or release date if available",
+      "temperature": 0.0,
+      "system_prompt_hash": "HASH",
+      "tools": [
+        "ui_controller",
+        "file_io",
+        "browser"
+      ]
+    },
+    "seeds": {
+      "run_seed": 12345,
+      "ui_randomness_seed": 0,
+      "sampling_seed": 0
+    },
+    "notes": "When provider snapshots cannot be pinned, record model name + date + system prompt hash + sampling params."
+  },
+  "ethics_and_privacy": {
+    "pii_policy": "Minimize captured PII. Prefer hashes and masked screenshots for sharing.",
+    "storage": "Append-only logs with access control; separate secret store for raw screenshots if needed.",
+    "consent": "If humans participate, obtain IRB/ethics approval and consent for logging."
+  }
+}

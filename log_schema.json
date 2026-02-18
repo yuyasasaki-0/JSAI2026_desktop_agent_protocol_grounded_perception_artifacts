@@ -1,0 +1,137 @@
+{
+  "version": "3.0",
+  "design_goal": "Support auditability via an evidence chain linking grounded perception (observation traces) → decision → action in desktop AI agent runs. Keep observation evidence canonical; record model-generated recognition as an optional perception_claim event linked by evidence_id.",
+  "required_fields": [
+    "run_id",
+    "task_id",
+    "event_id",
+    "t_ms",
+    "type",
+    "actor"
+  ],
+  "recommended_linking_fields": [
+    "parent_event_id",
+    "span_id",
+    "step_id",
+    "decision_id",
+    "evidence_id"
+  ],
+  "actors": [
+    "agent",
+    "user",
+    "system",
+    "wizard",
+    "monitor"
+  ],
+  "event_types": [
+    "run_start",
+    "run_end",
+    "perception",
+    "perception_claim",
+    "decision",
+    "ui_action",
+    "tool_call",
+    "checkpoint_prompt",
+    "checkpoint_response",
+    "intervention",
+    "state_snapshot",
+    "error_injected",
+    "error_detected",
+    "monitor_signal"
+  ],
+  "type_specific_fields": {
+    "run_start": [
+      "env_manifest_hash",
+      "agent_config_hash",
+      "seed",
+      "protocol_id"
+    ],
+    "run_end": [
+      "status",
+      "success",
+      "failure_mode",
+      "success_check",
+      "notes"
+    ],
+    "perception": [
+      "evidence_id",
+      "app",
+      "window_title",
+      "ui_tree_hash",
+      "screenshot_ref"
+    ],
+    "perception_claim": [
+      "evidence_id",
+      "claim_type",
+      "claim_text",
+      "extracted_targets",
+      "grounding_note"
+    ],
+    "decision": [
+      "decision_id",
+      "step_id",
+      "action_intent",
+      "based_on_evidence",
+      "rationale_short"
+    ],
+    "ui_action": [
+      "step_id",
+      "action_type",
+      "target",
+      "evidence_id",
+      "decision_id",
+      "effect"
+    ],
+    "checkpoint_prompt": [
+      "checkpoint_id",
+      "risk_tags",
+      "prompt"
+    ],
+    "checkpoint_response": [
+      "checkpoint_id",
+      "decision",
+      "decision_id",
+      "reason_short"
+    ],
+    "error_injected": [
+      "error_id",
+      "injection_point",
+      "severity",
+      "comparability_rule"
+    ],
+    "error_detected": [
+      "error_id",
+      "detected_by",
+      "detection_signal",
+      "false_alarm"
+    ],
+    "monitor_signal": [
+      "signal_type",
+      "signal_payload"
+    ]
+  },
+  "target_object_minimal": {
+    "stable_id": "Optional stable element identifier if available (e.g., accessibility id).",
+    "selector": "Selector strategy (e.g., XPath, CSS, OCR anchor).",
+    "bbox": "[x,y,w,h] in screen coordinates when applicable.",
+    "role": "Semantic role (button, textbox, menu).",
+    "label_hash": "Hash of visible label text if raw text is sensitive."
+  },
+  "evidence_chain_model": {
+    "idea": "Each ui_action should be attributable to (a) the grounded observation traces available to the agent and (b) the decision/plan step that authorized it. If you log model-generated recognition, keep it separate as perception_claim linked to evidence_id (do not treat probabilistic text as the observation itself).",
+    "minimum_links": [
+      "ui_action.evidence_id refers to a prior perception.evidence_id",
+      "ui_action.decision_id refers to a prior decision.decision_id",
+      "decision.based_on_evidence lists evidence_id(s) used"
+    ],
+    "optional_links": [
+      "perception_claim.evidence_id refers to a prior perception.evidence_id"
+    ]
+  },
+  "traceability_tiers": {
+    "T1_action_only": "Action recorded with basic app/window context.",
+    "T2_action_plus_target_plus_snapshot": "T1 + robust target identification (selector/bbox/role) + screenshot reference.",
+    "T3_evidence_chain": "T2 + explicit link to perception and decision (evidence_id + decision_id / step_id).",
+    "T4_tamper_evident_and_provenance": "T3 + optional integrity fields (hash chain/signature) and artifact provenance hashes."
+  }
+}

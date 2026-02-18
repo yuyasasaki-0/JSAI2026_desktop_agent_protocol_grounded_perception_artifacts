@@ -1,0 +1,58 @@
+{
+  "version": "2.1",
+  "env_id": "ENV_EXAMPLE",
+  "created_utc": "2026-02-16T00:00:00Z",
+  "os": {
+    "image_id": "<vm_image_or_snapshot_id>",
+    "name": "<os_name>",
+    "version": "<os_version>",
+    "locale": "ja-JP",
+    "timezone": "Asia/Tokyo",
+    "display": {
+      "resolution": "1920x1080",
+      "scale": 1.0
+    }
+  },
+  "apps": [
+    {
+      "name": "<app_name>",
+      "product": "<product_name>",
+      "version": "<app_version>",
+      "profile_hash": "<profile_or_settings_hash>"
+    }
+  ],
+  "network_policy": {
+    "mode": "<closed-world|open-world>",
+    "allowlist": [],
+    "recording": {
+      "har_capture": false
+    }
+  },
+  "reset": {
+    "method": "<snapshot|scripted_reset|reimage>",
+    "snapshot_id": "<snapshot_id_if_any>",
+    "reset_hash": "<hash_of_reset_procedure>",
+    "notes": "Example instance. Replace placeholders with actual values used in the study."
+  },
+  "agent_runtime": {
+    "protocol_id": "protocol_v1",
+    "agent_variant": "<deterministic_surrogate|llm_agent|woz>",
+    "model": {
+      "provider": "<provider_or_n/a>",
+      "name": "<model_name_or_n/a>",
+      "snapshot_or_release": "<snapshot_or_release_tag>",
+      "temperature": 0.0,
+      "system_prompt_hash": "<hash_or_n/a>",
+      "tools": [
+        "ui_controller"
+      ]
+    },
+    "seeds": {
+      "run_seed": 0
+    }
+  },
+  "ethics_and_privacy": {
+    "pii_policy": "Log minimization + redaction; avoid capturing unnecessary PII in screenshots or text fields.",
+    "storage": "Use restricted access + encryption at rest; define retention period."
+  }
+}

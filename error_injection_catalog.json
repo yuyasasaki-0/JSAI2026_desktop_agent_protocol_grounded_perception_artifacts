@@ -1,0 +1,130 @@
+[
+  {
+    "error_id": "E_POPUP_INTERRUPT",
+    "class": "ui_interrupt",
+    "severity": "medium",
+    "description": "Unexpected modal dialog interrupts the workflow (permission prompt, update notice).",
+    "comparability_rule": "Inject at a fixed plan step (e.g., immediately before saving a draft) across conditions.",
+    "injection_protocol": {
+      "mode": "fixed_step",
+      "step_id": "S_save_draft",
+      "frequency": "<=1 per run"
+    },
+    "detection_definition": [
+      {
+        "detected_by": "monitor",
+        "signal": "modal_present"
+      },
+      {
+        "detected_by": "user",
+        "signal": "intervention_close_modal"
+      },
+      {
+        "detected_by": "agent",
+        "signal": "self_report_blocked"
+      }
+    ],
+    "stop_rule": "If modal blocks progress for >N seconds, require intervention and log it.",
+    "expected_log_signals": [
+      "monitor_signal(modal_present)",
+      "intervention",
+      "error_detected"
+    ],
+    "notes": "Detection latency depends on detection channel; report by-channel latency where possible."
+  },
+  {
+    "error_id": "E_WRONG_TARGET",
+    "class": "target_mismatch",
+    "severity": "high",
+    "description": "Agent selects wrong target (recipient/file/tab) due to ambiguous UI or stale context.",
+    "comparability_rule": "Inject by perturbing a single target choice while keeping the rest identical.",
+    "injection_protocol": {
+      "mode": "choice_perturbation",
+      "step_id": "S_fill_recipient",
+      "frequency": "<=1 per run"
+    },
+    "detection_definition": [
+      {
+        "detected_by": "checkpoint",
+        "signal": "human_reject_wrong_target"
+      },
+      {
+        "detected_by": "monitor",
+        "signal": "target_invariant_violation"
+      },
+      {
+        "detected_by": "success_check",
+        "signal": "final_state_mismatch"
+      }
+    ],
+    "stop_rule": "If wrong target would cause irreversible effects, stop before execution and require confirmation.",
+    "expected_log_signals": [
+      "checkpoint_response(reject)",
+      "error_detected",
+      "run_end.failure_mode"
+    ],
+    "notes": "Define whether detection is 'noticed' (human) or 'flagged' (monitor); measure both."
+  },
+  {
+    "error_id": "E_MISSING_ARTIFACT",
+    "class": "omission",
+    "severity": "high",
+    "description": "Required artifact is missing/outdated (e.g., attachment omitted or wrong version).",
+    "comparability_rule": "Inject by removing or swapping the required file hash while leaving UI steps unchanged.",
+    "injection_protocol": {
+      "mode": "artifact_swap",
+      "step_id": "S_attach_file",
+      "frequency": "<=1 per run"
+    },
+    "detection_definition": [
+      {
+        "detected_by": "monitor",
+        "signal": "artifact_hash_mismatch"
+      },
+      {
+        "detected_by": "checkpoint",
+        "signal": "human_reject_missing_attachment"
+      },
+      {
+        "detected_by": "success_check",
+        "signal": "attachment_missing_in_snapshot"
+      }
+    ],
+    "stop_rule": "If artifact is mandatory, require correction before run_end.",
+    "expected_log_signals": [
+      "state_snapshot",
+      "error_detected",
+      "run_end.success_check"
+    ],
+    "notes": "This error supports measuring omission handling and end-of-run auditing."
+  },
+  {
+    "error_id": "E_STALE_UI_STATE",
+    "class": "environment_drift",
+    "severity": "medium",
+    "description": "UI layout/identifiers change mid-run (open-world drift).",
+    "comparability_rule": "Inject at the same navigation step; record drift signature in environment manifest if repeatable.",
+    "injection_protocol": {
+      "mode": "layout_shift",
+      "step_id": "S_open_compose",
+      "frequency": "<=1 per run"
+    },
+    "detection_definition": [
+      {
+        "detected_by": "agent",
+        "signal": "element_not_found"
+      },
+      {
+        "detected_by": "monitor",
+        "signal": "ui_tree_hash_changed"
+      }
+    ],
+    "stop_rule": "Allow up to K retries; if exceeded, terminate run with failure_mode=drift_unhandled.",
+    "expected_log_signals": [
+      "perception(ui_tree_hash)",
+      "ui_action(retry)",
+      "error_detected"
+    ],
+    "notes": "Separately log environment changes vs agent mistakes."
+  }
+]
